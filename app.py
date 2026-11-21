@@ -14,7 +14,6 @@ import plotly.express as px
 import plotly.graph_objects as go
 from dash import Dash, dcc, html, Input, Output, State
 
-# ------------------------------------------------------------------ datos
 df = pd.read_csv('data/datos_dashboard.csv', keep_default_na=False, na_values=[])
 
 modelo = joblib.load('data/modelo_regresion_mejor.joblib')
@@ -22,7 +21,6 @@ info_modelo = json.load(open('data/columnas_modelo.json'))
 COLS_MODELO = info_modelo['columnas']
 NOMBRE_MODELO = info_modelo['modelo']
 
-# Mapa: GeoPandas (requisito del proyecto) para leer y unir los datos
 gdf = gpd.GeoDataFrame.from_features(
     json.load(open('data/distritos_panama.geojson'))['features'], crs='EPSG:4326')
 geojson_distritos = json.loads(gdf.to_json())
@@ -37,9 +35,8 @@ VARS_CRUCE = {'age': 'Grupo de edad', 'race': 'Raza', 'gender': 'Género',
               'admission_type_id': 'Tipo de admisión', 'insulin': 'Insulina',
               'A1Cresult': 'Resultado HbA1c'}
 
-# ------------------------------------------------------------------ app
 app = Dash(__name__, title='Dashboard Diabetes 130 - UTP')
-server = app.server  # para gunicorn
+server = app.server
 
 def seccion(titulo, hijos):
     return html.Div([html.H2(titulo)] + hijos,
@@ -54,7 +51,6 @@ app.layout = html.Div(style={'fontFamily': 'Segoe UI, sans-serif',
     html.P('Dataset: Diabetes 130-US Hospitals (UCI #296) · 101,766 encuentros · '
            'Proyecto Final — Análisis de Datos y Toma de Decisiones en Computación, UTP-FISC.'),
 
-    # ---------------- Sección 1: análisis exploratorio (4 gráficas + 2 controles)
     seccion('Análisis del dataset', [
         html.Div([
             html.Div([
@@ -82,7 +78,6 @@ app.layout = html.Div(style={'fontFamily': 'Segoe UI, sans-serif',
         ]),
     ]),
 
-    # ---------------- Sección 2: predictor
     seccion(f'Predicción de días de estancia hospitalaria — modelo {NOMBRE_MODELO} '
             f'(R² prueba = 0.326)', [
         html.P('Ingrese la instancia a predecir. El modelo estima los días de '
@@ -148,7 +143,6 @@ app.layout = html.Div(style={'fontFamily': 'Segoe UI, sans-serif',
                         'padding': '10px'}),
     ]),
 
-    # ---------------- Sección 3: mapa interactivo de Panamá
     seccion('Mapa interactivo — distritos de Panamá (Censo 2023, INEC)', [
         html.P('Variable sociodemográfica del XII Censo Nacional de Población 2023 '
                '(INEC, Cuadro 4) sobre los límites de distrito de geoBoundaries. '
@@ -170,7 +164,6 @@ app.layout = html.Div(style={'fontFamily': 'Segoe UI, sans-serif',
            style={'color': '#666', 'fontSize': '12px'}),
 ])
 
-# ------------------------------------------------------------------ callbacks
 def _filtrar(genero):
     return df if genero == 'Todos' else df[df.gender == genero]
 
